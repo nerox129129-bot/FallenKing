@@ -1,0 +1,36 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Падший Король</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080b12;color:#eee;font:16px monospace;overflow:hidden}canvas{width:100vw;height:100vh;image-rendering:pixelated;display:block;background:#101522}
+#hud{position:fixed;inset:0;pointer-events:none}#title{position:absolute;top:8px;left:10px;color:#e8c879;text-shadow:2px 2px #000}#msg{position:absolute;top:34px;left:10px;color:#fff}
+.pad{position:absolute;bottom:18px;left:18px;display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px;gap:4px;pointer-events:auto}
+button{background:#242d3cdd;color:white;border:2px solid #71809a;border-radius:8px;font:bold 20px monospace;touch-action:none}
+#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+.actions{position:absolute;right:16px;bottom:18px;display:grid;grid-template-columns:62px 62px;gap:7px;pointer-events:auto}.actions button{height:52px;font-size:14px}
+</style>
+<canvas id="c" width="320" height="180"></canvas><div id="hud"><div id="title">ПАДШИЙ КОРОЛЬ</div><div id="msg">Найди выход из темницы</div>
+<div class="pad"><button id="up">▲</button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div>
+<div class="actions"><button id="attack">УДАР</button><button id="jump">ПРЫЖОК</button><button id="block">БЛОК</button><button id="use">ДЕЙСТВИЕ</button></div></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+let px=0,py=0,angle=0,hp=100,stage=0,enemy=0,attack=0,block=false,jump=0;
+const msg=document.getElementById('msg');
+function draw(){x.fillStyle='#101522';x.fillRect(0,0,320,180);
+for(let y=0;y<180;y++){let shade=Math.floor(22+y*.22);x.fillStyle=`rgb(${shade},${shade+3},${shade+8})`;x.fillRect(0,y,320,1)}
+let horizon=82+Math.sin(angle)*3;
+for(let y=0;y<180;y++){let d=Math.abs(y-horizon);let col=y<horizon?'#202b3b':(y>145?'#302b28':'#25232a');x.fillStyle=col;x.fillRect(0,y,320,1)}
+for(let i=0;i<9;i++){let xx=(i*47+Math.floor(angle*13)+320)%320;x.fillStyle=i%2?'#59606b':'#343e4c';x.fillRect(xx,42+(i%3)*9,12,40);x.fillStyle='#171d28';x.fillRect(xx+3,48+(i%3)*9,6,30)}
+if(stage===0){x.fillStyle='#9ca5b2';x.fillRect(235,50,24,44);x.fillStyle='#d7bd75';x.fillRect(243,45,8,8)}
+else{x.fillStyle='#a33b32';x.fillRect(235,45,25,48);x.fillStyle='#e7c879';x.fillRect(241,38,13,12)}
+x.fillStyle='#d6d0c0';x.fillRect(154,88-jump,12,27);x.fillStyle='#aeb8c4';x.fillRect(150,88-jump,20,7);
+if(attack>0){x.fillStyle='#f2d27b';x.fillRect(170,82-jump,42,5);attack--}
+x.fillStyle='#fff';x.font='8px monospace';x.fillText('HP '+hp+'   '+(stage===0?'ТЕМНИЦА':'ТРОННЫЙ ЗАЛ'),8,170);
+requestAnimationFrame(draw)}
+draw();
+function move(v){if(v==='left')angle-=.14;if(v==='right')angle+=.14;if(v==='up'||v==='down')px+=v==='up'?1:-1}
+['up','down','left','right'].forEach(id=>{let b=document.getElementById(id);b.addEventListener('touchstart',e=>{e.preventDefault();move(id)})});
+let lookX=null;c.addEventListener('touchstart',e=>{lookX=e.touches[0].clientX});c.addEventListener('touchmove',e=>{if(lookX!==null){angle+=(e.touches[0].clientX-lookX)*.008;lookX=e.touches[0].clientX}});
+document.getElementById('attack').onclick=()=>{attack=8;if(stage===0){enemy++;if(enemy>=3){stage=1;msg.textContent='Страж повержен! Найди Короля.'}}else{enemy++;if(enemy>=3){msg.textContent='Ты вернул себе трон! Победа!';hp=100}}};
+document.getElementById('jump').onclick=()=>{jump=12;setTimeout(()=>jump=0,220)};
+document.getElementById('block').onclick=()=>{block=!block;msg.textContent=block?'Блок поднят':'Блок опущен'};
+document.getElementById('use').onclick=()=>{msg.textContent=stage===0?'Впереди Страж Врат':'Перед тобой узурпатор Король'};
+</script></html>
